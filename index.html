@@ -118,10 +118,13 @@
 
     /* 最新消息輪播 / news slider */
     #news { background: transparent; box-shadow: none; padding: 0; }
+    #news .news-heading { margin: 0 0 12px; }
     #news .hero { position: relative; overflow: hidden; border-radius: 8px; background: #f2f4f6; }
     #news .slides { display: flex; transition: transform .6s ease; }
     #news .slide { position: relative; flex: 0 0 100%; height: clamp(260px, 34vw, 330px); color: #fff; text-decoration: none; word-break: normal; }
     #news .slide .art { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; background: #eef4f8; padding: 18px 10px; }
+    #news .slide .art img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+    #news .slide .art .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #555; background: rgba(255,255,255,.85); padding: 1px 6px; border-radius: 3px; }
     #news .slide .art svg { width: 100%; height: 100%; display: block; }
     #news .panel { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); width: 48%; min-height: 72%; background: #3f75a6;
       padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
@@ -185,6 +188,7 @@
 
 
     <section id="news" aria-label="最新消息">
+      <h2 class="news-heading">最新消息</h2>
       <div class="hero"><div class="slides" id="newsSlides"></div></div>
       <div class="slider-nav">
         <button class="arrow" id="newsPrev" aria-label="上一則">&#8249;</button>
@@ -192,7 +196,7 @@
         <div class="dots" id="newsDots"></div>
       </div>
     </section>
-    <!-- 消息輪播：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（插圖名稱，見 ICON）、src、title、bullets（2–3 行）、url。換圖間隔在 INTERVAL（毫秒）。 -->
+    <!-- 消息輪播：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（插圖名稱，見 ICON；若有開放授權的期刊圖，可另加 img 圖片網址與 credit 出處標示，例如 "credit":"Figure 1 from Trittschuh et al., 2026, CC BY 4.0"，有 img 時會顯示圖片）、src、title、bullets（2–3 行）、url。換圖間隔在 INTERVAL（毫秒）。 -->
     <script>
 
 const ICON = {
@@ -207,18 +211,6 @@ const ICON = {
 };
 
       const NEWS = [
- {
-  "show": true,
-  "icon": "glioma",
-  "src": "Journal of Neuro-Oncology (2026)・Bioengineer.org 報導",
-  "title": "術前癲癇發作與神經膠質瘤患者較快的處理速度有關",
-  "bullets": [
-   "65 位新診斷、尚未治療的神經膠質瘤患者",
-   "有腫瘤相關癲癇者，路徑描繪測驗 A 表現較好",
-   "調整年齡、腫瘤體積與 IDH 突變後仍成立"
-  ],
-  "url": "https://bioengineer.org/seizures-before-surgery-linked-to-sharper-processing-speed-in-glioma-patients/"
- },
  {
   "show": true,
   "icon": "generations",
@@ -301,9 +293,21 @@ const ICON = {
    "討論照護與臨床應用上仍待解決的問題"
   ],
   "url": "https://doi.org/10.1016/S1474-4422(26)00440-0"
+ },
+ {
+  "show": true,
+  "icon": "glioma",
+  "src": "Journal of Neuro-Oncology (2026)・Bioengineer.org 報導",
+  "title": "術前癲癇發作與神經膠質瘤患者較快的處理速度有關",
+  "bullets": [
+   "65 位新診斷、尚未治療的神經膠質瘤患者",
+   "有腫瘤相關癲癇者，路徑描繪測驗 A 表現較好",
+   "調整年齡、腫瘤體積與 IDH 突變後仍成立"
+  ],
+  "url": "https://bioengineer.org/seizures-before-surgery-linked-to-sharper-processing-speed-in-glioma-patients/"
  }
 ];
-      const INTERVAL = 2000;
+      const INTERVAL = 3000;
       (function () {
         const items = NEWS.filter(n => n.show);
         const sec = document.getElementById('news');
@@ -311,7 +315,7 @@ const ICON = {
         const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
         const slides = document.getElementById('newsSlides'), dots = document.getElementById('newsDots');
         slides.innerHTML = items.map(n => '<a class="slide" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
-          '<div class="art">' + (ICON[n.icon] || ICON.review) + '</div><div class="panel"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><ul>' +
+          '<div class="art">' + (n.img ? '<img src="' + esc(n.img) + '" alt="' + esc(n.title) + '" loading="lazy">' + (n.credit ? '<span class="credit">' + esc(n.credit) + '</span>' : '') : (ICON[n.icon] || ICON.review)) + '</div><div class="panel"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><ul>' +
           (n.bullets || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><span class="btn">閱讀原文</span></div></a>').join('');
         dots.innerHTML = items.map((n, i) => '<button class="dot" aria-label="第' + (i + 1) + '"></button>').join('');
         let cur = 0, timer = null;
