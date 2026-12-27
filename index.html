@@ -113,26 +113,36 @@
     }
 
 
-    /* 最新消息卡片輪播 / news cards */
-    #news .news-viewport { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-    #news .news-track { display: flex; gap: 18px; width: max-content; animation: news-scroll var(--news-dur, 80s) linear infinite; }
-    #news .news-viewport:hover .news-track, #news .news-viewport:focus-within .news-track { animation-play-state: paused; }
-    #news .news-card { flex: 0 0 280px; background: #fff; border: 1px solid #e3e8ee; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; color: #333; text-decoration: none; word-break: normal; }
-    #news .news-card:hover { border-color: #0077aa; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
-    #news .news-card svg { display: block; width: 100%; height: auto; }
-    #news .news-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    #news .news-src { font-size: .78em; color: #0b5c80; font-weight: bold; }
-    #news .news-title { font-size: .95em; font-weight: bold; line-height: 1.4; color: #222; }
-    #news .news-body ul { margin: 2px 0 0; padding-left: 18px; font-size: .85em; line-height: 1.5; color: #444; }
-    #news .news-more { margin-top: auto; font-size: .8em; color: #0077aa; }
-    #news .ticker-note { font-size: .8em; color: #999; margin-top: 8px; }
-    @keyframes news-scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 9px)); } }
-    @media (prefers-reduced-motion: reduce) {
-      #news .news-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; scroll-snap-type: x mandatory; }
-      #news .news-track { animation: none; }
-      #news .news-card { scroll-snap-align: start; }
-      #news .news-card.dup { display: none; }
+
+
+
+    /* 最新消息輪播 / news slider */
+    #news { background: transparent; box-shadow: none; padding: 0; }
+    #news .hero { position: relative; overflow: hidden; border-radius: 8px; background: #f2f4f6; }
+    #news .slides { display: flex; transition: transform .6s ease; }
+    #news .slide { position: relative; flex: 0 0 100%; height: clamp(260px, 34vw, 330px); color: #fff; text-decoration: none; word-break: normal; }
+    #news .slide .art { position: absolute; top: 0; right: 0; bottom: 0; width: 56%; background: #eef4f8; padding: 18px 10px; }
+    #news .slide .art svg { width: 100%; height: 100%; display: block; }
+    #news .panel { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); width: 48%; min-height: 72%; background: #3f75a6;
+      padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+    #news .news-src { font-size: .8em; opacity: .9; letter-spacing: .02em; }
+    #news .news-title { font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif; font-size: 1.45em; font-weight: bold; line-height: 1.35; }
+    #news .panel ul { margin: 2px 0 0; padding-left: 18px; font-size: .9em; line-height: 1.55; }
+    #news .btn { align-self: flex-start; margin-top: auto; background: #fff; color: #2b5f8f; font-size: .78em; letter-spacing: .05em; padding: 6px 16px; }
+    #news .slide:hover .btn { background: #eef4f8; }
+    #news .slider-nav { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding-left: 4px; }
+    #news .arrow { border: none; background: none; color: #333; font-size: 28px; line-height: 1; cursor: pointer; padding: 0 4px; }
+    #news .arrow:hover { color: #3f75a6; }
+    #news .dots { display: flex; gap: 8px; margin-left: 6px; }
+    #news .dot { width: 9px; height: 9px; border-radius: 50%; border: none; padding: 0; background: #c8d2dc; cursor: pointer; }
+    #news .dot.active { background: #3f75a6; }
+    @media (max-width: 640px) {
+      #news .slide { height: auto; display: flex; flex-direction: column; }
+      #news .slide .art { position: static; width: 100%; height: 150px; }
+      #news .panel { position: static; transform: none; width: auto; min-height: 0; box-shadow: none; }
+      #news .news-title { font-size: 1.2em; }
     }
+    @media (prefers-reduced-motion: reduce) { #news .slides { transition: none; } }
   </style>
 </head>
 <body>
@@ -147,9 +157,8 @@
 <nav>
   <a href="#about">關於</a>
   <a href="#research">研究</a>
-  <a href="#news">最新消息</a>
-  <a href="#publications">著作</a>
   <a href="#members">成員</a>
+  <a href="#publications">著作</a>
   <a href="#contact">聯絡</a>
   <a href="index_en.html">EN</a>
 </nav>
@@ -175,23 +184,26 @@
     </section>
 
 
-    <section id="news">
-      <h2>最新消息</h2>
-      <div class="news-viewport" role="region" aria-label="最新消息"><div class="news-track" id="newsTrack"></div></div>
-      <p class="ticker-note">滑鼠移入可暫停；點選卡片可閱讀原文</p>
+    <section id="news" aria-label="最新消息">
+      <div class="hero"><div class="slides" id="newsSlides"></div></div>
+      <div class="slider-nav">
+        <button class="arrow" id="newsPrev" aria-label="上一則">&#8249;</button>
+        <button class="arrow" id="newsNext" aria-label="下一則">&#8250;</button>
+        <div class="dots" id="newsDots"></div>
+      </div>
     </section>
-    <!-- 最新消息：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（glioma、generations、ptau、delirium、precision、semantic、hypothalamus、review，或在 ICON 新增）、src、title、bullets（2–3 行）、url。 -->
+    <!-- 消息輪播：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（插圖名稱，見 ICON）、src、title、bullets（2–3 行）、url。換圖間隔在 INTERVAL（毫秒）。 -->
     <script>
 
 const ICON = {
- glioma: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><path d="M70 105c-22 0-36-16-36-34 0-16 11-28 26-31 5-15 20-24 37-21 12-10 33-10 45 2 17-2 32 10 33 26 13 6 19 20 15 33-4 14-18 24-34 24z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><circle cx="120" cy="70" r="15" fill="#e8846b" opacity=".85"/><path d="M146 40l-10 24h12l-14 28" fill="none" stroke="#f2b134" stroke-width="5" stroke-linejoin="round"/><circle cx="252" cy="78" r="34" fill="#fff" stroke="#2b6f99" stroke-width="4"/><rect x="246" y="36" width="12" height="8" rx="2" fill="#2b6f99"/><path d="M252 78V56M252 78l14 9" stroke="#2b6f99" stroke-width="4" stroke-linecap="round"/><path d="M196 78h18" stroke="#2b6f99" stroke-width="3" stroke-dasharray="4 4"/></svg>`,
- generations: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><g fill="#9fb4c8"><circle cx="50" cy="62" r="9"/><rect x="42" y="74" width="16" height="36" rx="6"/></g><g fill="#6f93b3"><circle cx="90" cy="56" r="9"/><rect x="82" y="68" width="16" height="42" rx="6"/></g><g fill="#2b6f99"><circle cx="130" cy="50" r="9"/><rect x="122" y="62" width="16" height="48" rx="6"/></g><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 60c30 4 60 18 108 46" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 45c30 2 60 10 108 30" fill="none" stroke="#2b6f99" stroke-width="4"/></svg>`,
- ptau: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><rect x="48" y="26" width="30" height="96" rx="15" fill="#fff" stroke="#6b7f95" stroke-width="3"/><rect x="51" y="70" width="24" height="49" rx="12" fill="#e8846b"/><rect x="42" y="20" width="42" height="10" rx="3" fill="#2b6f99"/><path d="M120 115V35M120 115h170" stroke="#6b7f95" stroke-width="2"/><path d="M125 108c50-2 100-10 160-60" fill="none" stroke="#e8846b" stroke-width="4"/><path d="M125 110c50 0 100-4 160-22" fill="none" stroke="#9fb4c8" stroke-width="4"/><text x="196" y="132" font-size="12" fill="#6b7f95" font-family="sans-serif">5 / 10 yr</text></svg>`,
- delirium: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><rect x="36" y="78" width="110" height="14" rx="4" fill="#6f93b3"/><rect x="36" y="58" width="12" height="52" rx="3" fill="#2b6f99"/><rect x="134" y="70" width="12" height="40" rx="3" fill="#2b6f99"/><rect x="56" y="66" width="34" height="12" rx="6" fill="#fff"/><circle cx="80" cy="44" r="5" fill="#f2b134"/><circle cx="96" cy="34" r="4" fill="#f2b134"/><circle cx="110" cy="40" r="3" fill="#f2b134"/><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 50c40 4 70 10 108 18" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 50c30 6 60 22 108 56" fill="none" stroke="#e8846b" stroke-width="4"/></svg>`,
- precision: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><path d="M40 120V28M40 120h250" stroke="#6b7f95" stroke-width="2"/><g stroke="#6f93b3" stroke-width="2"><path d="M70 44v20M110 48v28M150 56v36M190 66v44M230 72v40"/></g><g fill="#2b6f99"><circle cx="70" cy="54" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="150" cy="74" r="5"/><circle cx="190" cy="88" r="5"/><circle cx="230" cy="92" r="5"/></g><path d="M50 50c60 8 120 26 220 50" fill="none" stroke="#e8846b" stroke-width="3"/><path d="M40 96h250" stroke="#f2b134" stroke-width="2" stroke-dasharray="6 5"/></svg>`,
- semantic: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><path d="M158 30c-36-6-72 10-80 44-6 30 16 50 46 50h34z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M162 30c36-6 72 10 80 44 6 30-16 50-46 50h-34z" fill="#dde4ec" stroke="#6b7f95" stroke-width="2"/><ellipse cx="112" cy="96" rx="20" ry="12" fill="#6f93b3"/><ellipse cx="208" cy="96" rx="20" ry="12" fill="#e8846b"/><rect x="22" y="58" width="44" height="26" rx="5" fill="#fff" stroke="#6f93b3" stroke-width="2"/><path d="M30 67h28M30 75h20" stroke="#6f93b3" stroke-width="3"/><circle cx="276" cy="70" r="20" fill="#fff" stroke="#e8846b" stroke-width="2"/><circle cx="269" cy="66" r="2.5" fill="#e8846b"/><circle cx="283" cy="66" r="2.5" fill="#e8846b"/><path d="M268 78c5 5 11 5 16 0" fill="none" stroke="#e8846b" stroke-width="2"/></svg>`,
- hypothalamus: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><path d="M80 108c-30-6-44-34-30-58 14-26 54-36 92-30 40-6 80 6 98 30 12 18 6 40-16 50-14 6-28 6-40 2-8 10-24 14-40 10-20 6-46 4-64-4z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M196 108c10 10 12 20 8 32" fill="none" stroke="#6b7f95" stroke-width="10" stroke-linecap="round"/><circle cx="168" cy="96" r="12" fill="#e8846b"/><circle cx="168" cy="96" r="22" fill="none" stroke="#e8846b" stroke-width="2" stroke-dasharray="4 4"/></svg>`,
- review: `<svg viewBox="0 0 320 150"><rect width="320" height="150" fill="#eef4f8"/><rect x="110" y="26" width="100" height="98" rx="10" fill="#fff" stroke="#2b6f99" stroke-width="3"/><rect x="110" y="26" width="100" height="26" rx="10" fill="#2b6f99"/><rect x="128" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><rect x="184" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><text x="160" y="98" text-anchor="middle" font-size="30" font-weight="bold" fill="#2b6f99" font-family="sans-serif">2026</text><path d="M44 60l16 16 26-30" fill="none" stroke="#5aa469" stroke-width="5" stroke-linecap="round"/><path d="M236 50h40M236 70h52M236 90h34" stroke="#9fb4c8" stroke-width="5" stroke-linecap="round"/></svg>`
+ glioma: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M70 105c-22 0-36-16-36-34 0-16 11-28 26-31 5-15 20-24 37-21 12-10 33-10 45 2 17-2 32 10 33 26 13 6 19 20 15 33-4 14-18 24-34 24z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><circle cx="120" cy="70" r="15" fill="#e8846b" opacity=".85"/><path d="M146 40l-10 24h12l-14 28" fill="none" stroke="#f2b134" stroke-width="5" stroke-linejoin="round"/><circle cx="252" cy="78" r="34" fill="#fff" stroke="#2b6f99" stroke-width="4"/><rect x="246" y="36" width="12" height="8" rx="2" fill="#2b6f99"/><path d="M252 78V56M252 78l14 9" stroke="#2b6f99" stroke-width="4" stroke-linecap="round"/><path d="M196 78h18" stroke="#2b6f99" stroke-width="3" stroke-dasharray="4 4"/></svg>`,
+ generations: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><g fill="#9fb4c8"><circle cx="50" cy="62" r="9"/><rect x="42" y="74" width="16" height="36" rx="6"/></g><g fill="#6f93b3"><circle cx="90" cy="56" r="9"/><rect x="82" y="68" width="16" height="42" rx="6"/></g><g fill="#2b6f99"><circle cx="130" cy="50" r="9"/><rect x="122" y="62" width="16" height="48" rx="6"/></g><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 60c30 4 60 18 108 46" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 45c30 2 60 10 108 30" fill="none" stroke="#2b6f99" stroke-width="4"/></svg>`,
+ ptau: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="48" y="26" width="30" height="96" rx="15" fill="#fff" stroke="#6b7f95" stroke-width="3"/><rect x="51" y="70" width="24" height="49" rx="12" fill="#e8846b"/><rect x="42" y="20" width="42" height="10" rx="3" fill="#2b6f99"/><path d="M120 115V35M120 115h170" stroke="#6b7f95" stroke-width="2"/><path d="M125 108c50-2 100-10 160-60" fill="none" stroke="#e8846b" stroke-width="4"/><path d="M125 110c50 0 100-4 160-22" fill="none" stroke="#9fb4c8" stroke-width="4"/><text x="196" y="132" font-size="12" fill="#6b7f95" font-family="sans-serif">5 / 10 yr</text></svg>`,
+ delirium: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="36" y="78" width="110" height="14" rx="4" fill="#6f93b3"/><rect x="36" y="58" width="12" height="52" rx="3" fill="#2b6f99"/><rect x="134" y="70" width="12" height="40" rx="3" fill="#2b6f99"/><rect x="56" y="66" width="34" height="12" rx="6" fill="#fff"/><circle cx="80" cy="44" r="5" fill="#f2b134"/><circle cx="96" cy="34" r="4" fill="#f2b134"/><circle cx="110" cy="40" r="3" fill="#f2b134"/><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 50c40 4 70 10 108 18" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 50c30 6 60 22 108 56" fill="none" stroke="#e8846b" stroke-width="4"/></svg>`,
+ precision: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M40 120V28M40 120h250" stroke="#6b7f95" stroke-width="2"/><g stroke="#6f93b3" stroke-width="2"><path d="M70 44v20M110 48v28M150 56v36M190 66v44M230 72v40"/></g><g fill="#2b6f99"><circle cx="70" cy="54" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="150" cy="74" r="5"/><circle cx="190" cy="88" r="5"/><circle cx="230" cy="92" r="5"/></g><path d="M50 50c60 8 120 26 220 50" fill="none" stroke="#e8846b" stroke-width="3"/><path d="M40 96h250" stroke="#f2b134" stroke-width="2" stroke-dasharray="6 5"/></svg>`,
+ semantic: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M158 30c-36-6-72 10-80 44-6 30 16 50 46 50h34z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M162 30c36-6 72 10 80 44 6 30-16 50-46 50h-34z" fill="#dde4ec" stroke="#6b7f95" stroke-width="2"/><ellipse cx="112" cy="96" rx="20" ry="12" fill="#6f93b3"/><ellipse cx="208" cy="96" rx="20" ry="12" fill="#e8846b"/><rect x="22" y="58" width="44" height="26" rx="5" fill="#fff" stroke="#6f93b3" stroke-width="2"/><path d="M30 67h28M30 75h20" stroke="#6f93b3" stroke-width="3"/><circle cx="276" cy="70" r="20" fill="#fff" stroke="#e8846b" stroke-width="2"/><circle cx="269" cy="66" r="2.5" fill="#e8846b"/><circle cx="283" cy="66" r="2.5" fill="#e8846b"/><path d="M268 78c5 5 11 5 16 0" fill="none" stroke="#e8846b" stroke-width="2"/></svg>`,
+ hypothalamus: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M80 108c-30-6-44-34-30-58 14-26 54-36 92-30 40-6 80 6 98 30 12 18 6 40-16 50-14 6-28 6-40 2-8 10-24 14-40 10-20 6-46 4-64-4z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M196 108c10 10 12 20 8 32" fill="none" stroke="#6b7f95" stroke-width="10" stroke-linecap="round"/><circle cx="168" cy="96" r="12" fill="#e8846b"/><circle cx="168" cy="96" r="22" fill="none" stroke="#e8846b" stroke-width="2" stroke-dasharray="4 4"/></svg>`,
+ review: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="110" y="26" width="100" height="98" rx="10" fill="#fff" stroke="#2b6f99" stroke-width="3"/><rect x="110" y="26" width="100" height="26" rx="10" fill="#2b6f99"/><rect x="128" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><rect x="184" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><text x="160" y="98" text-anchor="middle" font-size="30" font-weight="bold" fill="#2b6f99" font-family="sans-serif">2026</text><path d="M44 60l16 16 26-30" fill="none" stroke="#5aa469" stroke-width="5" stroke-linecap="round"/><path d="M236 50h40M236 70h52M236 90h34" stroke="#9fb4c8" stroke-width="5" stroke-linecap="round"/></svg>`
 };
 
       const NEWS = [
@@ -291,17 +303,29 @@ const ICON = {
   "url": "https://doi.org/10.1016/S1474-4422(26)00440-0"
  }
 ];
+      const INTERVAL = 2000;
       (function () {
         const items = NEWS.filter(n => n.show);
         const sec = document.getElementById('news');
         if (!items.length) { sec.style.display = 'none'; return; }
         const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-        const card = (n, dup) => '<a class="news-card' + (dup ? ' dup' : '') + '" href="' + esc(n.url) + '" target="_blank" rel="noopener"' + (dup ? ' aria-hidden="true" tabindex="-1"' : '') + '>' +
-          (ICON[n.icon] || ICON.review) + '<div class="news-body"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><ul>' +
-          (n.bullets || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><div class="news-more">閱讀原文 →</div></div></a>';
-        const track = document.getElementById('newsTrack');
-        track.innerHTML = items.map(n => card(n, false)).join('') + items.map(n => card(n, true)).join('');
-        track.style.setProperty('--news-dur', Math.max(40, items.length * 9) + 's');
+        const slides = document.getElementById('newsSlides'), dots = document.getElementById('newsDots');
+        slides.innerHTML = items.map(n => '<a class="slide" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          '<div class="art">' + (ICON[n.icon] || ICON.review) + '</div><div class="panel"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><ul>' +
+          (n.bullets || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><span class="btn">閱讀原文</span></div></a>').join('');
+        dots.innerHTML = items.map((n, i) => '<button class="dot" aria-label="第' + (i + 1) + '"></button>').join('');
+        let cur = 0, timer = null;
+        const show = i => {
+          cur = (i + items.length) % items.length;
+          slides.style.transform = 'translateX(' + (-100 * cur) + '%)';
+          [...dots.children].forEach((d, k) => { d.classList.toggle('active', k === cur); d.setAttribute('aria-current', k === cur); });
+          [...slides.children].forEach((s, k) => { s.setAttribute('aria-hidden', k !== cur); s.tabIndex = k === cur ? 0 : -1; });
+        };
+        const restart = () => { clearInterval(timer); if (items.length > 1) timer = setInterval(() => show(cur + 1), INTERVAL); };
+        document.getElementById('newsPrev').onclick = () => { show(cur - 1); restart(); };
+        document.getElementById('newsNext').onclick = () => { show(cur + 1); restart(); };
+        [...dots.children].forEach((d, k) => d.onclick = () => { show(k); restart(); });
+        show(0); restart();
       })();
     </script>
 
