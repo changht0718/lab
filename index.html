@@ -126,10 +126,11 @@
     #news .slide .art img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
     #news .slide .art .credit { position: absolute; right: 8px; bottom: 6px; font-size: 10px; color: #555; background: rgba(255,255,255,.85); padding: 1px 6px; border-radius: 3px; }
     #news .slide .art svg { width: 100%; height: 100%; display: block; }
-    #news .panel { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); width: 48%; min-height: 72%; background: #3f75a6;
+    #news .panel { position: absolute; left: 4%; top: 50%; transform: translateY(-50%); width: 48%; min-height: 62%; background: #3f75a6;
       padding: 24px 28px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.12); }
     #news .news-src { font-size: .8em; opacity: .9; letter-spacing: .02em; }
-    #news .news-title { font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif; font-size: 1.45em; font-weight: bold; line-height: 1.35; }
+    #news .news-title { font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif; font-size: 1.28em; font-weight: bold; line-height: 1.35; }
+    #news .news-authors { font-size: .85em; opacity: .92; line-height: 1.5; }
     #news .panel ul { margin: 2px 0 0; padding-left: 18px; font-size: .9em; line-height: 1.55; }
     #news .btn { align-self: flex-start; margin-top: auto; background: #fff; color: #2b5f8f; font-size: .78em; letter-spacing: .05em; padding: 6px 16px; }
     #news .slide:hover .btn { background: #eef4f8; }
@@ -187,151 +188,6 @@
     </section>
 
 
-    <section id="news" aria-label="最新消息">
-      <h2 class="news-heading">最新消息</h2>
-      <div class="hero"><div class="slides" id="newsSlides"></div></div>
-      <div class="slider-nav">
-        <button class="arrow" id="newsPrev" aria-label="上一則">&#8249;</button>
-        <button class="arrow" id="newsNext" aria-label="下一則">&#8250;</button>
-        <div class="dots" id="newsDots"></div>
-      </div>
-    </section>
-    <!-- 消息輪播：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（插圖名稱，見 ICON；若有開放授權的期刊圖，可另加 img 圖片網址與 credit 出處標示，例如 "credit":"Figure 1 from Trittschuh et al., 2026, CC BY 4.0"，有 img 時會顯示圖片）、src、title、bullets（2–3 行）、url。換圖間隔在 INTERVAL（毫秒）。 -->
-    <script>
-
-const ICON = {
- glioma: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M70 105c-22 0-36-16-36-34 0-16 11-28 26-31 5-15 20-24 37-21 12-10 33-10 45 2 17-2 32 10 33 26 13 6 19 20 15 33-4 14-18 24-34 24z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><circle cx="120" cy="70" r="15" fill="#e8846b" opacity=".85"/><path d="M146 40l-10 24h12l-14 28" fill="none" stroke="#f2b134" stroke-width="5" stroke-linejoin="round"/><circle cx="252" cy="78" r="34" fill="#fff" stroke="#2b6f99" stroke-width="4"/><rect x="246" y="36" width="12" height="8" rx="2" fill="#2b6f99"/><path d="M252 78V56M252 78l14 9" stroke="#2b6f99" stroke-width="4" stroke-linecap="round"/><path d="M196 78h18" stroke="#2b6f99" stroke-width="3" stroke-dasharray="4 4"/></svg>`,
- generations: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><g fill="#9fb4c8"><circle cx="50" cy="62" r="9"/><rect x="42" y="74" width="16" height="36" rx="6"/></g><g fill="#6f93b3"><circle cx="90" cy="56" r="9"/><rect x="82" y="68" width="16" height="42" rx="6"/></g><g fill="#2b6f99"><circle cx="130" cy="50" r="9"/><rect x="122" y="62" width="16" height="48" rx="6"/></g><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 60c30 4 60 18 108 46" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 45c30 2 60 10 108 30" fill="none" stroke="#2b6f99" stroke-width="4"/></svg>`,
- ptau: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="48" y="26" width="30" height="96" rx="15" fill="#fff" stroke="#6b7f95" stroke-width="3"/><rect x="51" y="70" width="24" height="49" rx="12" fill="#e8846b"/><rect x="42" y="20" width="42" height="10" rx="3" fill="#2b6f99"/><path d="M120 115V35M120 115h170" stroke="#6b7f95" stroke-width="2"/><path d="M125 108c50-2 100-10 160-60" fill="none" stroke="#e8846b" stroke-width="4"/><path d="M125 110c50 0 100-4 160-22" fill="none" stroke="#9fb4c8" stroke-width="4"/><text x="196" y="132" font-size="12" fill="#6b7f95" font-family="sans-serif">5 / 10 yr</text></svg>`,
- delirium: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="36" y="78" width="110" height="14" rx="4" fill="#6f93b3"/><rect x="36" y="58" width="12" height="52" rx="3" fill="#2b6f99"/><rect x="134" y="70" width="12" height="40" rx="3" fill="#2b6f99"/><rect x="56" y="66" width="34" height="12" rx="6" fill="#fff"/><circle cx="80" cy="44" r="5" fill="#f2b134"/><circle cx="96" cy="34" r="4" fill="#f2b134"/><circle cx="110" cy="40" r="3" fill="#f2b134"/><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 50c40 4 70 10 108 18" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 50c30 6 60 22 108 56" fill="none" stroke="#e8846b" stroke-width="4"/></svg>`,
- precision: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M40 120V28M40 120h250" stroke="#6b7f95" stroke-width="2"/><g stroke="#6f93b3" stroke-width="2"><path d="M70 44v20M110 48v28M150 56v36M190 66v44M230 72v40"/></g><g fill="#2b6f99"><circle cx="70" cy="54" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="150" cy="74" r="5"/><circle cx="190" cy="88" r="5"/><circle cx="230" cy="92" r="5"/></g><path d="M50 50c60 8 120 26 220 50" fill="none" stroke="#e8846b" stroke-width="3"/><path d="M40 96h250" stroke="#f2b134" stroke-width="2" stroke-dasharray="6 5"/></svg>`,
- semantic: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M158 30c-36-6-72 10-80 44-6 30 16 50 46 50h34z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M162 30c36-6 72 10 80 44 6 30-16 50-46 50h-34z" fill="#dde4ec" stroke="#6b7f95" stroke-width="2"/><ellipse cx="112" cy="96" rx="20" ry="12" fill="#6f93b3"/><ellipse cx="208" cy="96" rx="20" ry="12" fill="#e8846b"/><rect x="22" y="58" width="44" height="26" rx="5" fill="#fff" stroke="#6f93b3" stroke-width="2"/><path d="M30 67h28M30 75h20" stroke="#6f93b3" stroke-width="3"/><circle cx="276" cy="70" r="20" fill="#fff" stroke="#e8846b" stroke-width="2"/><circle cx="269" cy="66" r="2.5" fill="#e8846b"/><circle cx="283" cy="66" r="2.5" fill="#e8846b"/><path d="M268 78c5 5 11 5 16 0" fill="none" stroke="#e8846b" stroke-width="2"/></svg>`,
- hypothalamus: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M80 108c-30-6-44-34-30-58 14-26 54-36 92-30 40-6 80 6 98 30 12 18 6 40-16 50-14 6-28 6-40 2-8 10-24 14-40 10-20 6-46 4-64-4z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M196 108c10 10 12 20 8 32" fill="none" stroke="#6b7f95" stroke-width="10" stroke-linecap="round"/><circle cx="168" cy="96" r="12" fill="#e8846b"/><circle cx="168" cy="96" r="22" fill="none" stroke="#e8846b" stroke-width="2" stroke-dasharray="4 4"/></svg>`,
- review: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="110" y="26" width="100" height="98" rx="10" fill="#fff" stroke="#2b6f99" stroke-width="3"/><rect x="110" y="26" width="100" height="26" rx="10" fill="#2b6f99"/><rect x="128" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><rect x="184" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><text x="160" y="98" text-anchor="middle" font-size="30" font-weight="bold" fill="#2b6f99" font-family="sans-serif">2026</text><path d="M44 60l16 16 26-30" fill="none" stroke="#5aa469" stroke-width="5" stroke-linecap="round"/><path d="M236 50h40M236 70h52M236 90h34" stroke="#9fb4c8" stroke-width="5" stroke-linecap="round"/></svg>`
-};
-
-      const NEWS = [
- {
-  "show": true,
-  "icon": "generations",
-  "src": "Nature Medicine (2026)",
-  "title": "較晚出生的世代：記憶起點較高、退化較慢",
-  "bullets": [
-   "5 個縱貫研究，約 21.9 萬人、78.3 萬次記憶評估",
-   "後來的世代進入老年時記憶較好，之後下降也較慢",
-   "可能足以解釋失智發生率每十年約 13% 的下降"
-  ],
-  "url": "https://doi.org/10.1038/s41591-026-04759-y"
- },
- {
-  "show": true,
-  "icon": "ptau",
-  "src": "JAMA Neurology (2026)",
-  "title": "血漿 p-tau217 估計未來失智的絕對風險",
-  "bullets": [
-   "對象為 60–90 歲認知正常者（MCSA 與 ADNI）",
-   "結合連續的 p-tau217、年齡、性別與 APOE ε4",
-   "估計 5 年與 10 年內進展為 MCI 或失智的風險"
-  ],
-  "url": "https://doi.org/10.1001/jamaneurol.2026.4292"
- },
- {
-  "show": true,
-  "icon": "delirium",
-  "src": "JAMA Neurology (2026)",
-  "title": "住院譫妄與日後的認知退化",
-  "bullets": [
-   "梅約診所老化研究中 3,501 位曾住院者",
-   "譫妄者發生 MCI 的風險約 3.7 倍、失智約 5.4 倍",
-   "之後的認知測驗表現下降得更快"
-  ],
-  "url": "https://doi.org/10.1001/jamaneurol.2026.4001"
- },
- {
-  "show": true,
-  "icon": "precision",
-  "src": "Alzheimer's & Dementia (2026)",
-  "title": "把測驗誤差算進去，記憶退化的時間點會不同",
-  "bullets": [
-   "使用 NACC 資料庫的整合記憶分數與每次測驗的誤差",
-   "不考慮誤差的模型會高估認知正常者的老年記憶",
-   "考慮誤差後，推估的記憶受損時間提早 1.5–3 年"
-  ],
-  "url": "https://doi.org/10.1002/alz.71976"
- },
- {
-  "show": true,
-  "icon": "semantic",
-  "src": "Brain (2026)",
-  "title": "情緒概念的語意知識：左右前顳葉分工",
-  "bullets": [
-   "新測驗 Fear & Spider Test 評估工具與情緒概念",
-   "右側顳葉型額顳葉失智在圖片–情緒題較差，與右前顳葉體積有關",
-   "左側（語意型 PPA）在文字–工具題較差，與左前顳葉體積有關"
-  ],
-  "url": "https://doi.org/10.1093/brain/awag442"
- },
- {
-  "show": true,
-  "icon": "hypothalamus",
-  "src": "Nature (2026)",
-  "title": "HypoAD：下視丘在老化與阿茲海默症中的變化圖譜",
-  "bullets": [
-   "458 人的高解析 MRI 與約 61 萬個細胞核的單核 RNA 定序",
-   "掌管代謝、壓力與晝夜節律的次區特別容易受影響",
-   "體積與基因表現在老化及阿茲海默症中都有改變"
-  ],
-  "url": "https://doi.org/10.1038/s41586-026-11305-w"
- },
- {
-  "show": true,
-  "icon": "review",
-  "src": "Lancet Neurology (2027)",
-  "title": "2026 年失智症研究與照護：進展與挑戰",
-  "bullets": [
-   "年度回顧：整理 2026 年失智症研究的重要進展",
-   "討論照護與臨床應用上仍待解決的問題"
-  ],
-  "url": "https://doi.org/10.1016/S1474-4422(26)00440-0"
- },
- {
-  "show": true,
-  "icon": "glioma",
-  "src": "Journal of Neuro-Oncology (2026)・Bioengineer.org 報導",
-  "title": "術前癲癇發作與神經膠質瘤患者較快的處理速度有關",
-  "bullets": [
-   "65 位新診斷、尚未治療的神經膠質瘤患者",
-   "有腫瘤相關癲癇者，路徑描繪測驗 A 表現較好",
-   "調整年齡、腫瘤體積與 IDH 突變後仍成立"
-  ],
-  "url": "https://bioengineer.org/seizures-before-surgery-linked-to-sharper-processing-speed-in-glioma-patients/"
- }
-];
-      const INTERVAL = 3000;
-      (function () {
-        const items = NEWS.filter(n => n.show);
-        const sec = document.getElementById('news');
-        if (!items.length) { sec.style.display = 'none'; return; }
-        const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-        const slides = document.getElementById('newsSlides'), dots = document.getElementById('newsDots');
-        slides.innerHTML = items.map(n => '<a class="slide" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
-          '<div class="art">' + (n.img ? '<img src="' + esc(n.img) + '" alt="' + esc(n.title) + '" loading="lazy">' + (n.credit ? '<span class="credit">' + esc(n.credit) + '</span>' : '') : (ICON[n.icon] || ICON.review)) + '</div><div class="panel"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><ul>' +
-          (n.bullets || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul><span class="btn">閱讀原文</span></div></a>').join('');
-        dots.innerHTML = items.map((n, i) => '<button class="dot" aria-label="第' + (i + 1) + '"></button>').join('');
-        let cur = 0, timer = null;
-        const show = i => {
-          cur = (i + items.length) % items.length;
-          slides.style.transform = 'translateX(' + (-100 * cur) + '%)';
-          [...dots.children].forEach((d, k) => { d.classList.toggle('active', k === cur); d.setAttribute('aria-current', k === cur); });
-          [...slides.children].forEach((s, k) => { s.setAttribute('aria-hidden', k !== cur); s.tabIndex = k === cur ? 0 : -1; });
-        };
-        const restart = () => { clearInterval(timer); if (items.length > 1) timer = setInterval(() => show(cur + 1), INTERVAL); };
-        document.getElementById('newsPrev').onclick = () => { show(cur - 1); restart(); };
-        document.getElementById('newsNext').onclick = () => { show(cur + 1); restart(); };
-        [...dots.children].forEach((d, k) => d.onclick = () => { show(k); restart(); });
-        show(0); restart();
-      })();
-    </script>
 
     <section id="publications">
       <h2>研究成果</h2>
@@ -401,6 +257,120 @@ const ICON = {
 
 
     </section>
+
+    <section id="news" aria-label="最新消息">
+      <h2 class="news-heading">最新消息</h2>
+      <div class="hero"><div class="slides" id="newsSlides"></div></div>
+      <div class="slider-nav">
+        <button class="arrow" id="newsPrev" aria-label="上一則">&#8249;</button>
+        <button class="arrow" id="newsNext" aria-label="下一則">&#8250;</button>
+        <div class="dots" id="newsDots"></div>
+      </div>
+    </section>
+    <!-- 消息輪播：編輯下方 NEWS 清單。show 設 false 即可隱藏。每則有 icon（插圖名稱，見 ICON；若有開放授權的期刊圖，可另加 img 圖片網址與 credit 出處標示，例如 "credit":"Figure 1 from Trittschuh et al., 2026, CC BY 4.0"，有 img 時會顯示圖片）、src、title、authors（作者）、url。換圖間隔在 INTERVAL（毫秒）。 -->
+    <script>
+
+const ICON = {
+ glioma: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M70 105c-22 0-36-16-36-34 0-16 11-28 26-31 5-15 20-24 37-21 12-10 33-10 45 2 17-2 32 10 33 26 13 6 19 20 15 33-4 14-18 24-34 24z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><circle cx="120" cy="70" r="15" fill="#e8846b" opacity=".85"/><path d="M146 40l-10 24h12l-14 28" fill="none" stroke="#f2b134" stroke-width="5" stroke-linejoin="round"/><circle cx="252" cy="78" r="34" fill="#fff" stroke="#2b6f99" stroke-width="4"/><rect x="246" y="36" width="12" height="8" rx="2" fill="#2b6f99"/><path d="M252 78V56M252 78l14 9" stroke="#2b6f99" stroke-width="4" stroke-linecap="round"/><path d="M196 78h18" stroke="#2b6f99" stroke-width="3" stroke-dasharray="4 4"/></svg>`,
+ generations: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><g fill="#9fb4c8"><circle cx="50" cy="62" r="9"/><rect x="42" y="74" width="16" height="36" rx="6"/></g><g fill="#6f93b3"><circle cx="90" cy="56" r="9"/><rect x="82" y="68" width="16" height="42" rx="6"/></g><g fill="#2b6f99"><circle cx="130" cy="50" r="9"/><rect x="122" y="62" width="16" height="48" rx="6"/></g><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 60c30 4 60 18 108 46" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 45c30 2 60 10 108 30" fill="none" stroke="#2b6f99" stroke-width="4"/></svg>`,
+ ptau: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="48" y="26" width="30" height="96" rx="15" fill="#fff" stroke="#6b7f95" stroke-width="3"/><rect x="51" y="70" width="24" height="49" rx="12" fill="#e8846b"/><rect x="42" y="20" width="42" height="10" rx="3" fill="#2b6f99"/><path d="M120 115V35M120 115h170" stroke="#6b7f95" stroke-width="2"/><path d="M125 108c50-2 100-10 160-60" fill="none" stroke="#e8846b" stroke-width="4"/><path d="M125 110c50 0 100-4 160-22" fill="none" stroke="#9fb4c8" stroke-width="4"/><text x="196" y="132" font-size="12" fill="#6b7f95" font-family="sans-serif">5 / 10 yr</text></svg>`,
+ delirium: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="36" y="78" width="110" height="14" rx="4" fill="#6f93b3"/><rect x="36" y="58" width="12" height="52" rx="3" fill="#2b6f99"/><rect x="134" y="70" width="12" height="40" rx="3" fill="#2b6f99"/><rect x="56" y="66" width="34" height="12" rx="6" fill="#fff"/><circle cx="80" cy="44" r="5" fill="#f2b134"/><circle cx="96" cy="34" r="4" fill="#f2b134"/><circle cx="110" cy="40" r="3" fill="#f2b134"/><path d="M175 115V35M175 115h120" stroke="#6b7f95" stroke-width="2"/><path d="M180 50c40 4 70 10 108 18" fill="none" stroke="#9fb4c8" stroke-width="4"/><path d="M180 50c30 6 60 22 108 56" fill="none" stroke="#e8846b" stroke-width="4"/></svg>`,
+ precision: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M40 120V28M40 120h250" stroke="#6b7f95" stroke-width="2"/><g stroke="#6f93b3" stroke-width="2"><path d="M70 44v20M110 48v28M150 56v36M190 66v44M230 72v40"/></g><g fill="#2b6f99"><circle cx="70" cy="54" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="150" cy="74" r="5"/><circle cx="190" cy="88" r="5"/><circle cx="230" cy="92" r="5"/></g><path d="M50 50c60 8 120 26 220 50" fill="none" stroke="#e8846b" stroke-width="3"/><path d="M40 96h250" stroke="#f2b134" stroke-width="2" stroke-dasharray="6 5"/></svg>`,
+ semantic: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M158 30c-36-6-72 10-80 44-6 30 16 50 46 50h34z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M162 30c36-6 72 10 80 44 6 30-16 50-46 50h-34z" fill="#dde4ec" stroke="#6b7f95" stroke-width="2"/><ellipse cx="112" cy="96" rx="20" ry="12" fill="#6f93b3"/><ellipse cx="208" cy="96" rx="20" ry="12" fill="#e8846b"/><rect x="22" y="58" width="44" height="26" rx="5" fill="#fff" stroke="#6f93b3" stroke-width="2"/><path d="M30 67h28M30 75h20" stroke="#6f93b3" stroke-width="3"/><circle cx="276" cy="70" r="20" fill="#fff" stroke="#e8846b" stroke-width="2"/><circle cx="269" cy="66" r="2.5" fill="#e8846b"/><circle cx="283" cy="66" r="2.5" fill="#e8846b"/><path d="M268 78c5 5 11 5 16 0" fill="none" stroke="#e8846b" stroke-width="2"/></svg>`,
+ hypothalamus: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><path d="M80 108c-30-6-44-34-30-58 14-26 54-36 92-30 40-6 80 6 98 30 12 18 6 40-16 50-14 6-28 6-40 2-8 10-24 14-40 10-20 6-46 4-64-4z" fill="#cfd8e3" stroke="#6b7f95" stroke-width="2"/><path d="M196 108c10 10 12 20 8 32" fill="none" stroke="#6b7f95" stroke-width="10" stroke-linecap="round"/><circle cx="168" cy="96" r="12" fill="#e8846b"/><circle cx="168" cy="96" r="22" fill="none" stroke="#e8846b" stroke-width="2" stroke-dasharray="4 4"/></svg>`,
+ review: `<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid meet"><rect width="320" height="150" fill="#eef4f8"/><rect x="110" y="26" width="100" height="98" rx="10" fill="#fff" stroke="#2b6f99" stroke-width="3"/><rect x="110" y="26" width="100" height="26" rx="10" fill="#2b6f99"/><rect x="128" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><rect x="184" y="18" width="8" height="18" rx="3" fill="#6b7f95"/><text x="160" y="98" text-anchor="middle" font-size="30" font-weight="bold" fill="#2b6f99" font-family="sans-serif">2026</text><path d="M44 60l16 16 26-30" fill="none" stroke="#5aa469" stroke-width="5" stroke-linecap="round"/><path d="M236 50h40M236 70h52M236 90h34" stroke="#9fb4c8" stroke-width="5" stroke-linecap="round"/></svg>`
+};
+
+      const NEWS = [
+ {
+  "show": true,
+  "icon": "generations",
+  "src": "Nature Medicine (2026)",
+  "title": "Generational gains in cognitive capacity and dementia incidence rates in Western countries",
+  "authors": "Fjell AM, Grødem EOS, Lunansky G, … Walhovd KB",
+  "url": "https://doi.org/10.1038/s41591-026-04759-y"
+ },
+ {
+  "show": true,
+  "icon": "ptau",
+  "src": "JAMA Neurology (2026)",
+  "title": "Absolute risk of progression to cognitive impairment based on plasma phosphorylated tau 217, age, sex, and APOE ε4",
+  "authors": "Algeciras-Schimnich A, Hu M, Weigand SD, … Alzheimer's Disease Neuroimaging Initiative",
+  "url": "https://doi.org/10.1001/jamaneurol.2026.4292"
+ },
+ {
+  "show": true,
+  "icon": "delirium",
+  "src": "JAMA Neurology (2026)",
+  "title": "Delirium and long-term cognitive trajectories in cognitively unimpaired adults",
+  "authors": "Palmer AK, Mullan AF, Graff-Radford J, … Bellolio F",
+  "url": "https://doi.org/10.1001/jamaneurol.2026.4001"
+ },
+ {
+  "show": true,
+  "icon": "precision",
+  "src": "Alzheimer's & Dementia (2026)",
+  "title": "Measurement precision matters: Accounting for uncertainty alters estimated memory trajectories across the cognitive spectrum",
+  "authors": "Trittschuh EH, Scollard P, Crane PK, … Mukherjee S",
+  "url": "https://doi.org/10.1002/alz.71976"
+ },
+ {
+  "show": true,
+  "icon": "semantic",
+  "src": "Brain (2026)",
+  "title": "Multimodal semantic knowledge of emotion concepts in frontotemporal dementia",
+  "authors": "Montembeault M, Borghesani V, Miller ZA, … Gorno-Tempini ML",
+  "url": "https://doi.org/10.1093/brain/awag442"
+ },
+ {
+  "show": true,
+  "icon": "hypothalamus",
+  "src": "Nature (2026)",
+  "title": "Hypothalamic volume and cell-type changes in ageing and Alzheimer's disease",
+  "authors": "Yu D, Germann J, Murtaza G, … Webb AE",
+  "url": "https://doi.org/10.1038/s41586-026-11305-w"
+ },
+ {
+  "show": true,
+  "icon": "review",
+  "src": "Lancet Neurology (2027)",
+  "title": "Advances and challenges in dementia research and care in 2026",
+  "authors": "Landau SM",
+  "url": "https://doi.org/10.1016/S1474-4422(26)00440-0"
+ },
+ {
+  "show": true,
+  "icon": "glioma",
+  "src": "Journal of Neuro-Oncology (2026)",
+  "title": "Tumor-related epilepsy and preoperative cognitive performance in glioma: a preliminary study",
+  "authors": "Chuang F-T, Chen K-T, Wei K-C, Chen Y-C, Wang W-H, Liao Y-C, Chang H-T",
+  "url": "https://bioengineer.org/seizures-before-surgery-linked-to-sharper-processing-speed-in-glioma-patients/"
+ }
+];
+      const INTERVAL = 3000;
+      (function () {
+        const items = NEWS.filter(n => n.show);
+        const sec = document.getElementById('news');
+        if (!items.length) { sec.style.display = 'none'; return; }
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+        const slides = document.getElementById('newsSlides'), dots = document.getElementById('newsDots');
+        slides.innerHTML = items.map(n => '<a class="slide" href="' + esc(n.url) + '" target="_blank" rel="noopener">' +
+          '<div class="art">' + (n.img ? '<img src="' + esc(n.img) + '" alt="' + esc(n.title) + '" loading="lazy">' + (n.credit ? '<span class="credit">' + esc(n.credit) + '</span>' : '') : (ICON[n.icon] || ICON.review)) + '</div><div class="panel"><div class="news-src">' + esc(n.src) + '</div><div class="news-title">' + esc(n.title) + '</div><div class="news-authors">' + esc(n.authors || '') + '</div><span class="btn">閱讀原文</span></div></a>').join('');
+        dots.innerHTML = items.map((n, i) => '<button class="dot" aria-label="第' + (i + 1) + '"></button>').join('');
+        let cur = 0, timer = null;
+        const show = i => {
+          cur = (i + items.length) % items.length;
+          slides.style.transform = 'translateX(' + (-100 * cur) + '%)';
+          [...dots.children].forEach((d, k) => { d.classList.toggle('active', k === cur); d.setAttribute('aria-current', k === cur); });
+          [...slides.children].forEach((s, k) => { s.setAttribute('aria-hidden', k !== cur); s.tabIndex = k === cur ? 0 : -1; });
+        };
+        const restart = () => { clearInterval(timer); if (items.length > 1) timer = setInterval(() => show(cur + 1), INTERVAL); };
+        document.getElementById('newsPrev').onclick = () => { show(cur - 1); restart(); };
+        document.getElementById('newsNext').onclick = () => { show(cur + 1); restart(); };
+        [...dots.children].forEach((d, k) => d.onclick = () => { show(k); restart(); });
+        show(0); restart();
+      })();
+    </script>
 
     <section id="contact">
       <h2>聯絡方式</h2>
