@@ -159,6 +159,19 @@
       #news .slide.has-img .panel, #news .slide.text-only .panel { width: auto; transform: none; }
     }
     @media (prefers-reduced-motion: reduce) { #news .slides { transition: none; } }
+
+    /* 延伸閱讀 / further reading */
+    #reading .reading-intro { color: #666; font-size: .9em; margin: -4px 0 14px; }
+    #reading .book-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; }
+    #reading .book { background: #fff; border: 1px solid #e6e9ee; border-left: 3px solid #3f75a6; border-radius: 6px; padding: 12px 14px; }
+    #reading .book-body { display: flex; flex-direction: column; gap: 3px; }
+    #reading .book-title { font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif; font-weight: bold; font-size: 1.02em; line-height: 1.35; color: #2b5f8f; }
+    #reading .book-sub { font-size: .8em; color: #666; font-style: italic; }
+    #reading .book-meta { font-size: .8em; color: #555; }
+    #reading .book-note { font-size: .86em; line-height: 1.55; color: #333; margin-top: 2px; }
+    @media (max-width: 640px) { #reading .book-grid { grid-template-columns: 1fr; } }
+    /* 研究成果：左右對齊＋凸排（同一篇換行縮排） */
+    #publications p { text-align: justify; text-justify: inter-word; padding-left: 1.6em; text-indent: -1.6em; margin-bottom: .55em; hyphens: auto; }
   </style>
 </head>
 <body>
@@ -189,7 +202,7 @@
       <ul>
         <li>認知退化的預測因子</li>
         <li>語意記憶與神經網絡</li>
-        <li>神經心理測驗工具開發</li>
+        <li>台灣本土化心理測驗工具開發</li>
       </ul>
     </section>
 
@@ -372,6 +385,125 @@
       <h2>聯絡方式</h2>
       <p>Email: <a href="mailto:changht@cycu.edu.tw">changht@cycu.edu.tw</a></p>
       <p>地址：桃園市中壢區中北路200號 科學館711室</p>
+    </section>
+
+    <section id="reading" aria-label="延伸閱讀">
+      <h2>延伸閱讀</h2>
+      <p class="reading-intro">實驗室推薦的腦與心智讀物，依原著出版年由新到舊排列，後附國內作者著作，以及脂肪與代謝主題的延伸讀物。</p>
+      <div class="book-grid">
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">記憶決定你是誰</div><div class="book-sub">Why We Remember</div>
+            <div class="book-meta">Charan Ranganath · 2024</div>
+            <p class="book-note">記憶神經科學家談記憶如何運作、為何會遺忘，以及記憶如何形塑我們的自我與未來。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">失序的大腦：從神經病變重探人性本質</div><div class="book-sub">The Disordered Mind</div>
+            <div class="book-meta">Eric R. Kandel · 2018</div>
+            <p class="book-note">諾貝爾獎得主從神經迴路的失常，談自閉症、憂鬱症、思覺失調、失智症、帕金森氏症等疾病，以及它們揭示的人性。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">切開左右腦：葛詹尼加的腦科學人生</div><div class="book-sub">Tales from Both Sides of the Brain</div>
+            <div class="book-meta">Michael S. Gazzaniga · 2015</div>
+            <p class="book-note">裂腦研究先驅的第一手回憶：左右腦如何分工，又如何合作成為一個心智。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">但求無傷</div><div class="book-sub">Do No Harm</div>
+            <div class="book-meta">Henry Marsh · 2014</div>
+            <p class="book-note">英國神經外科醫師的手術室告白：腦瘤手術的抉擇、風險，以及病人的生命故事。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">永遠的現在式</div><div class="book-sub">Permanent Present Tense</div>
+            <div class="book-meta">Suzanne Corkin · 2013</div>
+            <p class="book-note">失憶病人 H.M. 的一生，以及他如何改寫我們對記憶與海馬迴的理解。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">啟示的年代</div><div class="book-sub">The Age of Insight</div>
+            <div class="book-meta">Eric R. Kandel · 2012</div>
+            <p class="book-note">諾貝爾獎得主從維也納 1900 的藝術、精神分析談到現代腦科學，探索潛意識與美感。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">我即我腦</div><div class="book-sub">We Are Our Brains</div>
+            <div class="book-meta">Dick Swaab · 2010</div>
+            <p class="book-note">荷蘭腦科學家以人腦庫研究，描繪大腦從發育、成年到老化與失智的一生。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">尋找斯賓諾莎</div><div class="book-sub">Looking for Spinoza</div>
+            <div class="book-meta">Antonio Damasio · 2003</div>
+            <p class="book-note">從神經病人的研究重讀十七世紀哲學家，探討情緒與感受的生物基礎。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">愛在暴力公園</div><div class="book-sub">Love at Goon Park</div>
+            <div class="book-meta">Deborah Blum · 2002</div>
+            <p class="book-note">哈利．哈洛的依附研究與爭議：情感連結與觸摸如何影響發展。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">腦中有情</div><div class="book-sub">The Emotional Brain</div>
+            <div class="book-meta">Joseph LeDoux · 1996</div>
+            <p class="book-note">杏仁核與恐懼迴路的經典：大腦的情緒反應如何早於意識感受發生。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">火星上的人類學家</div><div class="book-sub">An Anthropologist on Mars</div>
+            <div class="book-meta">Oliver Sacks · 1995</div>
+            <p class="book-note">七個神經病人的故事。推薦〈最後的嬉皮〉：腦下垂體腫瘤侵犯額葉後的失憶與人格改變。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">知覺現象學</div><div class="book-sub">Phenomenology of Perception</div>
+            <div class="book-meta">Maurice Merleau-Ponty · 1945</div>
+            <p class="book-note">以身體為核心的知覺哲學經典，書中大量討論神經病理個案（進階讀物）。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">健忘，是大腦在求救？</div><div class="book-sub">從自覺記憶衰退到失智前兆</div>
+            <div class="book-meta">邱銘章 · 2026</div>
+            <p class="book-note">神經科醫師談健忘與自覺認知衰退：哪些是正常老化、哪些是失智前兆，以及如何及早預防。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">失智症照護（第三版）</div>
+            <div class="book-meta">傅中玲、陳正生、歐陽文貞、林克能 等 · 2025</div>
+            <p class="book-note">從失智症類型與病程、精神行為症狀、篩檢與認知評估，到藥物與非藥物治療、照護倫理與照顧者支持的完整教科書。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">The Hungry Brain</div>
+            <div class="book-meta">Stephan J. Guyenet · 2017</div>
+            <p class="book-note">肥胖與神經科學研究者解析大腦如何調控食慾、能量平衡與體重，從腦的角度理解代謝與腦健康的關聯。</p>
+          </div>
+        </article>
+        <article class="book">
+          <div class="book-body">
+            <div class="book-title">脂肪的祕密生命</div><div class="book-sub">The Secret Life of Fat</div>
+            <div class="book-meta">Sylvia Tara · 2016</div>
+            <p class="book-note">生化學家介紹脂肪作為內分泌器官的科學，以及它如何透過荷爾蒙與全身代謝互動，是認識代謝與健康的入門讀物。</p>
+          </div>
+        </article>
+      </div>
     </section>
 
     <footer>
